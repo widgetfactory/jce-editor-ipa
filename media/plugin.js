@@ -165,6 +165,8 @@
 	tinymce.PluginManager.add('ipa', function (ed, url) {
 		var id = ed.id + '_ipa';
 
+		DOM.loadCSS(url + '/css/ipa.css');
+
 		function renderHTML() {
 			var html = '';
 
@@ -189,13 +191,14 @@
 		}
 
 		var html = '' +
-			'<div role="presentation" class="mceCharacterMap mceModalRow">' +
+			'<div role="presentation" class="mceCharacterMap mceIpaMap mceModalRow">' +
 			'	<div id="' + id + 'View" role="group"></div>' +
 			'	<div class="mceCharacterMapDescription">' +
 			'		<h1 id="' + id + 'CodeV"></h1>' +
 			'		<h4 id="' + id + 'CodeN"></h4>' +
 			'		<h3 id="' + id + 'CodeA"></h3>' +
 			'		<h3 id="' + id + 'CodeB"></h3>' +
+			'		<p class="mceCharacterMapHint">' + ed.getLang('ipa.shift_close', 'Shift+Click to insert and close') + '</p>' +
 			'	</div>' +
 			'</div>';
 
@@ -204,6 +207,7 @@
 				title: ed.getLang('ipa.title', 'International Phonetic Alphabet'),
 				content: html,
 				size: 'mce-modal-landscape-medium',
+				overlay: false,
 				open: function () {
 					// eslint-disable-next-line consistent-this
 					var win = this, elm = DOM.get(id + 'View');
@@ -219,18 +223,22 @@
 					DOM.bind(elm, 'mouseover', preview);
 					DOM.bind(elm, 'focusin', preview);
 
-					DOM.bind(elm, 'click', function (e) {
-						var node = e.target;
-
-						e.preventDefault();
-
-						if (node.nodeName !== 'BUTTON') {
+					// insert and keep open, shift closes
+					function insertChar(node, close) {
+						if (!node || node.nodeName !== 'BUTTON') {
 							return;
 						}
 
 						ed.execCommand('mceInsertContent', false, '&#' + node.getAttribute('data-numeric') + ';');
 
-						win.close();
+						if (close) {
+							win.close();
+						}
+					}
+
+					DOM.bind(elm, 'click', function (e) {
+						e.preventDefault();
+						insertChar(e.target, e.shiftKey);
 					});
 
 					// eslint-disable-next-line no-unused-vars
@@ -238,8 +246,11 @@
 						root: elm,
 						items: DOM.select('button', elm),
 						excludeFromTabOrder: false,
+						onAction: function (e, itemId) {
+							insertChar(DOM.get(itemId), e.shiftKey);
+						},
 						onCancel: function () {
-							ed.focus();
+							win.close();
 						}
 					}, DOM);
 				}

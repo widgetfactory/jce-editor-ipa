@@ -17,6 +17,7 @@
 	</files>
 
 	<media folder="media" destination="plg_jce_editor_ipa">
+		<folder>css</folder>
 		<folder>img</folder>
 		<file>plugin.js</file>
 	</media>

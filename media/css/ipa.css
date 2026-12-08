@@ -1,0 +1,39 @@
+/* fixed preview column so hovering doesn't resize the modal */
+.mceModal .mceCharacterMap.mceIpaMap > div {
+    min-width: 0;
+}
+
+.mceModal .mceCharacterMap.mceIpaMap > div + div {
+    flex: 0 0 12em;
+    width: 12em;
+    max-width: 12em;
+}
+
+.mceModal .mceIpaMap .mceCharacterMapDescription h1 {
+    flex: none;
+    height: 2em;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.mceModal .mceIpaMap .mceCharacterMapDescription h4 {
+    height: 4.5em;
+    line-height: 1.5em;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    padding: 0 0.5em;
+}
+
+.mceModal .mceIpaMap .mceCharacterMapDescription h3 {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.mceModal .mceIpaMap .mceCharacterMapHint {
+    margin: auto 0 0;
+    padding: 0.5em;
+    font-size: 0.85em;
+    color: #888;
+    text-align: center;
+}

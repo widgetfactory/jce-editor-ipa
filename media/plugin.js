@@ -1,6 +1,6 @@
 /**
  * @package   	JCE
- * @copyright 	Copyright (c) 2009-2021 Ryan Demmer. All rights reserved.
+ * @copyright 	Copyright (c) 2009-2026 Ryan Demmer. All rights reserved.
  * @license   	GNU/GPL 2 or later - http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  * JCE is free software. This version may have been modified pursuant
  * to the GNU General Public License, and as distributed it includes or
@@ -8,9 +8,11 @@
  * other free or open source software licenses.
  */
 (function () {
-	var each = tinymce.each, Entities = tinymce.html.Entities, DOM = tinymce.DOM;
+	var Entities = ibis.html.Entities, DOM = ibis.DOM;
 
-	function getDefaultMap() {
+	var DOTTED_CIRCLE = '\u25CC';
+
+	function getMap() {
 		return [
 			['593', 'open back unrounded'],
 			['592', 'open-mid schwa'],
@@ -49,7 +51,7 @@
 			['669', 'vd palatal fricative'],
 			['621', 'vd retroflex lateral'],
 			['620', 'vl alveolar lateral fricative'],
-			['619', 'velarized vd alveolar lateral'],
+			['619', 'velarized vd alveolar lateral (dark l)'],
 			['622', 'vd alveolar lateral fricative'],
 			['671', 'vd velar lateral'],
 			['625', 'vd labiodental nasal'],
@@ -104,14 +106,14 @@
 			['720', 'length mark'],
 			['721', 'half-length'],
 			['700', 'ejective'],
-			['692', 'rhotacized'],
+			['692', 'rhotacized (turned r)'],
 			['688', 'aspirated'],
 			['689', 'breathy-voice-aspirated'],
 			['690', 'palatalized'],
 			['695', 'labialized'],
 			['736', 'velarized'],
 			['740', 'pharyngealized'],
-			['734', 'rhotacized'],
+			['734', 'rhotacized (rhotic hook)'],
 			['805', 'voiceless'],
 			['778', 'voiceless (use if character has descender)'],
 			['804', 'breathy voiced'],
@@ -129,7 +131,6 @@
 			['800', 'retracted'],
 			['776', 'centralized'],
 			['820', 'velarized or pharyngealized'],
-			['619', '(ready-made combination, dark l)'],
 			['829', 'mid-centralized'],
 			['797', 'raised'],
 			['809', 'syllabic'],
@@ -153,122 +154,102 @@
 		];
 	}
 
-	tinymce.create('tinymce.plugins.IpaMap', {
-		init: function (ed, url) {
-			this.editor = ed;
+	function isCombining(chr) {
+		return /[\u0300-\u036F]/.test(chr);
+	}
 
-			function renderHTML() {
-				var i;
+	function toHex(code) {
+		return 'U+' + ('0000' + code.toString(16).toUpperCase()).slice(-4);
+	}
 
-				var html = '';
+	ibis.PluginManager.add('ipa', function (ed, url) {
+		var id = ed.id + '_ipa';
 
-				var map = getDefaultMap();
+		function renderHTML() {
+			var html = '';
 
-				for (i = 0; i < map.length; i++) {
-					if (i < map.length) {
-						var chr = map[i], chrText = chr ? String.fromCharCode(parseInt(chr[0], 10)) : '&nbsp;';
-						var named = Entities.encodeNamed(chrText), named = named.substring(1);
+			getMap().forEach(function (item) {
+				var chr = String.fromCharCode(parseInt(item[0], 10));
+				var text = isCombining(chr) ? DOTTED_CIRCLE + chr : chr;
 
-						html += (
-							'<button title="' + chr[1] + '" data-numeric="' + chr[0] + '" data-named="' + named + '">' +
-							chrText +
-							'</button>'
-						);
-					} else {
-						html += '';
-					}
-				}
-
-				html += '';
-
-				return html;
-			}
-
-			function previewChar(codeA, codeB, codeN) {
-				var elmA = DOM.get(ed.id + '_charmapCodeA');
-				var elmB = DOM.get(ed.id + '_charmapCodeB');
-				var elmV = DOM.get(ed.id + '_charmapCodeV');
-				var elmN = DOM.get(ed.id + '_charmapCodeN');
-
-				if (codeA == '#160;') {
-					elmV.innerHTML = '__';
-				} else {
-					elmV.innerHTML = '&' + codeA;
-				}
-
-				elmB.innerHTML = '&amp;' + codeA;
-				elmA.innerHTML = '&amp;' + codeB;
-				elmN.innerHTML = codeN;
-			}
-
-			var html = '' +
-				'<div role="presentation" class="mceCharacterMap mceModalRow">' +
-				'	<div id="' + ed.id + '_charmapView" role="group"></div>' +
-				'	<div class="mceCharacterMapDescription">' +
-				'		<h1 id="' + ed.id + '_charmapCodeV"></h1>' +
-				'		<h4 id="' + ed.id + '_charmapCodeN"></h4>' +
-				'		<h3 id="' + ed.id + '_charmapCodeA"></h3>' +
-				'		<h3 id="' + ed.id + '_charmapCodeB"></h3>' +
-				'	</div>' +
-				'</div>';
-
-			ed.addCommand('mceIpaCharacterMap', function (v) {
-				ed.windowManager.open({
-					title: ed.getLang('ipa_title', 'International Phonetic Alphabet'),
-					content: html,
-					size: 'mce-modal-landscape-medium',
-					open: function () {
-						var win = this, elm = DOM.get(ed.id + '_charmapView');
-
-						DOM.setHTML(elm, renderHTML());
-
-						DOM.bind(elm, 'mouseover', function (e) {
-							var node = e.target;
-
-							if (node.nodeName !== "BUTTON") {
-								return;
-							}
-
-							var chr = node.getAttribute('data-numeric'), chrA = '#' + chr + ';', chrB = node.getAttribute('data-named'), chrN = node.getAttribute('title');
-
-							previewChar(chrA, chrB, chrN);
-						});
-
-						DOM.bind(elm, 'click', function (e) {
-							var node = e.target;
-
-							e.preventDefault();
-
-							if (node.nodeName !== "BUTTON") {
-								return;
-							}
-
-							var chr = node.getAttribute('data-numeric');
-							ed.execCommand('mceInsertContent', false, '&#' + chr + ';');
-
-							win.close();
-						});
-
-						new tinymce.ui.KeyboardNavigation({
-							root: elm,
-							items: DOM.select('button', elm),
-							excludeFromTabOrder: false,
-							onCancel: function () {
-								ed.focus();
-							}
-						}, DOM);
-					}
-				});
+				html += '<button type="button" title="' + item[1] + '" data-numeric="' + item[0] + '">' + text + '</button>';
 			});
 
-			// Register buttons
-			ed.addButton('ipa', {
-				title: 'International Phonetic Alphabet',
-				cmd: 'mceIpaCharacterMap',
-				image: url + '/img/ipa.svg'
-			});
+			return html;
 		}
+
+		function previewChar(node) {
+			var code = parseInt(node.getAttribute('data-numeric'), 10);
+			var named = Entities.encodeNamed(String.fromCharCode(code));
+
+			DOM.get(id + 'CodeV').textContent = node.textContent;
+			DOM.get(id + 'CodeN').textContent = node.getAttribute('title');
+			DOM.get(id + 'CodeA').textContent = named.charAt(0) === '&' ? named : toHex(code);
+			DOM.get(id + 'CodeB').textContent = '&#' + code + ';';
+		}
+
+		var html = '' +
+			'<div role="presentation" class="mceCharacterMap mceModalRow">' +
+			'	<div id="' + id + 'View" role="group"></div>' +
+			'	<div class="mceCharacterMapDescription">' +
+			'		<h1 id="' + id + 'CodeV"></h1>' +
+			'		<h4 id="' + id + 'CodeN"></h4>' +
+			'		<h3 id="' + id + 'CodeA"></h3>' +
+			'		<h3 id="' + id + 'CodeB"></h3>' +
+			'	</div>' +
+			'</div>';
+
+		ed.addCommand('mceIpaCharacterMap', function () {
+			ed.windowManager.open({
+				title: ed.getLang('ipa.title', 'International Phonetic Alphabet'),
+				content: html,
+				size: 'mce-modal-landscape-medium',
+				open: function () {
+					// eslint-disable-next-line consistent-this
+					var win = this, elm = DOM.get(id + 'View');
+
+					DOM.setHTML(elm, renderHTML());
+
+					function preview(e) {
+						if (e.target.nodeName === 'BUTTON') {
+							previewChar(e.target);
+						}
+					}
+
+					DOM.bind(elm, 'mouseover', preview);
+					DOM.bind(elm, 'focusin', preview);
+
+					DOM.bind(elm, 'click', function (e) {
+						var node = e.target;
+
+						e.preventDefault();
+
+						if (node.nodeName !== 'BUTTON') {
+							return;
+						}
+
+						ed.execCommand('mceInsertContent', false, '&#' + node.getAttribute('data-numeric') + ';');
+
+						win.close();
+					});
+
+					// eslint-disable-next-line no-unused-vars
+					var VK = new ibis.ui.KeyboardNavigation({
+						root: elm,
+						items: DOM.select('button', elm),
+						excludeFromTabOrder: false,
+						onCancel: function () {
+							ed.focus();
+						}
+					}, DOM);
+				}
+			});
+		});
+
+		ed.addButton('ipa', {
+			title: ed.getLang('ipa.desc', 'International Phonetic Alphabet'),
+			cmd: 'mceIpaCharacterMap',
+			image: url + '/img/ipa.svg'
+		});
 	});
-	// Register plugin
-	tinymce.PluginManager.add('ipa', tinymce.plugins.IpaMap);
 })();

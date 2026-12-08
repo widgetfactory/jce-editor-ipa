@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<extension type="plugin" group="jce" method="upgrade">
+	<name>PLG_JCE_EDITOR_IPA</name>
+	<version>@@version@@</version>
+	<creationDate>@@date@@</creationDate>
+	<author>@@author@@</author>
+	<authorEmail>@@email@@</authorEmail>
+	<authorUrl>https://www.joomlacontenteditor.net/</authorUrl>
+	<copyright>@@copyright@@</copyright>
+	<license>@@licence@@</license>
+	<description>PLG_JCE_EDITOR_IPA_XML_DESC</description>
+
+	<icon image="media/plg_jce_editor_ipa/img/ipa.svg">ipa</icon>
+
+	<files folder="plugins/jce/editor_ipa">
+		<folder plugin="editor_ipa">language</folder>
+	</files>
+
+	<media folder="media" destination="plg_jce_editor_ipa">
+		<folder>img</folder>
+		<file>plugin.js</file>
+	</media>
+
+	<scriptfile>script.php</scriptfile>
+
+	<updateservers>
+		<server type="extension" priority="1" name="JCE International Phonetic Alphabet">
+			<![CDATA[https://cdn.joomlacontenteditor.net/updates/xml/plugins/plg_jce_editor_ipa.xml]]>
+		</server>
+	</updateservers>
+
+</extension>

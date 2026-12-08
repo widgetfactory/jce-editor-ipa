@@ -2,7 +2,7 @@
 A JCE Plugin to show a character map of the International Phonetic Alphabet
 
 ## Requirements
-JCE 3.0.0 or later. Use version 1.0.3 for JCE 2.9.x.
+JCE 2.9.99 or later, including JCE 3.x.
 
 ## Download
 Downloads are available in [Releases](https://github.com/widgetfactory/jce-editor-ipa/releases).

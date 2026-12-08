@@ -57,28 +57,6 @@ return new class() implements ServiceProviderInterface
 
                 public function preflight(string $type, InstallerAdapter $parent): bool
                 {
-                    if ($type == 'discover_install' || $type == 'uninstall') {
-                        return true;
-                    }
-
-                    $xml = @simplexml_load_file(JPATH_ADMINISTRATOR . '/components/com_jce/jce.xml');
-
-                    if (!$xml) {
-                        throw new \RuntimeException('JCE Editor is not installed!');
-                    }
-
-                    $version = (string) $xml->version;
-
-                    // unbuilt dev install
-                    if (strpos($version, '@@') !== false) {
-                        return true;
-                    }
-
-                    // plugin.js uses the ibis API, so 3.x only
-                    if ((int) $version < 3) {
-                        throw new \RuntimeException('This version of International Phonetic Alphabet requires JCE 3.0.0 or later');
-                    }
-
                     return true;
                 }
 

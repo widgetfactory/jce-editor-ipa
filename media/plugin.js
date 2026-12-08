@@ -8,7 +8,7 @@
  * other free or open source software licenses.
  */
 (function () {
-	var Entities = ibis.html.Entities, DOM = ibis.DOM;
+	var Entities = tinymce.html.Entities, DOM = tinymce.DOM;
 
 	var DOTTED_CIRCLE = '\u25CC';
 
@@ -162,7 +162,7 @@
 		return 'U+' + ('0000' + code.toString(16).toUpperCase()).slice(-4);
 	}
 
-	ibis.PluginManager.add('ipa', function (ed, url) {
+	tinymce.PluginManager.add('ipa', function (ed, url) {
 		var id = ed.id + '_ipa';
 
 		function renderHTML() {
@@ -234,7 +234,7 @@
 					});
 
 					// eslint-disable-next-line no-unused-vars
-					var VK = new ibis.ui.KeyboardNavigation({
+					var VK = new tinymce.ui.KeyboardNavigation({
 						root: elm,
 						items: DOM.select('button', elm),
 						excludeFromTabOrder: false,
